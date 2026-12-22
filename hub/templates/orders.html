@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block content %}<h1>{% if user.is_tailor %}Your work table{% else %}Your orders{% endif %}</h1>
+{% for o in orders %}<article class="ticket"><h2>{% if user.is_tailor %}{{ o.customer.username }}{% else %}{{ o.shop.name }}{% endif %}</h2>
+<p>{{ o.details }}</p><div class="thread s{{ o.step }}"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p><b>{{ o.status }}</b></p><p>Price: {% if o.price is None %}not quoted yet{% else %}₹{{ o.price }}{% endif %} · Advance: ₹{{ o.advance_paid }} · Due: {{ o.due_date|default:"not set" }}</p>
+{% if o.status == "Countered" %}<p>Customer’s offer: ₹{{ o.counter_price }}</p>{% endif %}
+{% if not user.is_tailor and o.status == "Quoted" %}<form method="post" action="{% url 'offer' o.id %}">{% csrf_token %}
+<button name="action" value="accept">Accept price</button>
+{% if o.counter_price is None %}<input type="number" name="amount" min="1" placeholder="Your price" aria-label="Your price"><button name="action" value="counter" class="alt">Offer this price</button>{% endif %}</form>{% endif %}
+{% if user.is_tailor and o.status == "Countered" %}<form method="post" action="{% url 'offer' o.id %}">{% csrf_token %}
+<button name="action" value="accept">Accept offer</button> <button name="action" value="decline" class="alt">Keep my price</button></form>{% endif %}
+{% if o.pickup_at %}<p><b>Pickup: {{ o.pickup_at|date:"D d M, g:i A" }}</b></p>{% endif %}
+{% if o.modification %}<p class="new">Change requested: {{ o.modification }}</p>{% endif %}
+{% if user.is_tailor and o.modification %}<form method="post" action="{% url 'change' o.id %}">{% csrf_token %}<button name="action" value="handled" class="alt">Mark change as handled</button></form>{% endif %}
+{% if not user.is_tailor and o.status != "Delivered" %}<details><summary>Ask for a change</summary><form method="post" action="{% url 'change' o.id %}">{% csrf_token %}<textarea name="text" maxlength="400" required aria-label="Change needed">{{ o.modification }}</textarea><button name="action" value="modify">Send change</button></form></details>
+{% if o.status == "Agreed" or o.status == "Stitching" or o.status == "Ready" %}<details><summary>Schedule pickup</summary><form method="post" action="{% url 'change' o.id %}">{% csrf_token %}<input type="datetime-local" name="when" required aria-label="Pickup time"><button name="action" value="pickup">Book pickup</button></form></details>{% endif %}{% endif %}
+{% if user.is_tailor %}<p><a class="btn" href="{% url 'update_order' o.id %}">Update order</a></p>{% endif %}</article>
+{% empty %}<p>Nothing here yet. {% if not user.is_tailor %}<a href="/">Find a tailor</a> to start an order.{% endif %}</p>{% endfor %}{% endblock %}

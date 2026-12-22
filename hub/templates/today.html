@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}<h1>Today, {{ day|date:"d M" }}</h1>
+<form method="post" class="hero">{% csrf_token %}<h2>Goal for the day</h2>
+<input name="text" maxlength="160" value="{{ goal.text }}" placeholder="Finish 3 blouses" aria-label="Goal"><button name="action" value="goal">Save goal</button></form>
+<p><b>{{ done }} of {{ total }} done</b></p><progress value="{{ done }}" max="{{ total|default:1 }}"></progress>
+<form method="post" class="ticket">{% csrf_token %}<input name="text" maxlength="120" required placeholder="New task" aria-label="Task">
+<select name="priority" aria-label="Priority"><option value="1">Urgent</option><option value="2" selected>Normal</option><option value="3">Later</option></select><button name="action" value="add">Add task</button></form>
+{% for t in tasks %}<form method="post" class="task p{{ t.priority }}{% if t.done %} done{% endif %}">{% csrf_token %}<input type="hidden" name="id" value="{{ t.id }}">
+<button name="action" value="tick" class="tick" aria-label="{% if t.done %}Mark not done{% else %}Mark done{% endif %}">{% if t.done %}✓{% endif %}</button>
+<span>{{ t.title }}<small>{{ t.get_priority_display }}</small></span><button name="action" value="delete" class="alt">Remove</button></form>
+{% empty %}<p>No tasks yet. Add the first one above.</p>{% endfor %}{% endblock %}

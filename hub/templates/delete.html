@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<div class="ticket"><h1>Delete account</h1>
+<p>This permanently removes the account <b>{{ user.username }}</b>{% if user.is_tailor %}, your shop, all orders sent to it (customers lose them too), your tasks and goals{% else %} and all your orders (they disappear for the tailor too){% endif %}. It cannot be undone.</p>
+{% if wrong %}<p role="alert" class="new">That password is not correct.</p>{% endif %}
+<form method="post">{% csrf_token %}<label>Enter your password to confirm<input type="password" name="password" required></label>
+<button>Delete my account</button> <a href="/">Keep my account</a></form></div>{% endblock %}

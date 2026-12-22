@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><div class="float" aria-hidden="true"><span>🧵</span><span>✂️</span><span>🪡</span><span>👗</span></div><svg class="sew" viewBox="0 0 600 90" aria-hidden="true">
+<path id="p" pathLength="100" d="M10 50 C70 0 130 90 190 45 S310 0 370 50 S500 90 570 35" fill="none" stroke="#e86f9e" stroke-width="3" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"><animate attributeName="stroke-dashoffset" values="100;0;0" keyTimes="0;.8;1" dur="5s" repeatCount="indefinite"/></path>
+<g><path d="M-6 0 L34 -3 L46 0 L34 3 Z" fill="#4a3b6b"/><ellipse cx="1" cy="0" rx="4" ry="1.3" fill="#fff"/><animateMotion dur="5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"><mpath href="#p"/></animateMotion></g></svg><h1>Stitched to fit you.</h1>
+<p>Find a tailor nearby, agree on a price and follow your order from first measure to final button.</p>
+<form><input name="q" value="{{ q }}" placeholder="Type your area, like Pune" aria-label="Area"><button>Find tailors</button></form>
+{% if not user.is_authenticated %}<p><a href="{% url 'signup' %}">Are you a tailor? Open your shop here</a></p>{% endif %}</section>
+<ol class="steps"><li>Send a request</li><li>Agree the price</li><li>Track the stitching</li><li>Collect your clothes</li></ol>
+<div class="grid">{% for s in shops %}<article class="swatch"><div class="cloth c{% cycle 1 2 3 %}"></div>
+<div class="label"><h2>{{ s.name }}</h2><p>{{ s.area }} · <a href="tel:{{ s.phone }}">{{ s.phone }}</a></p>
+<p><b>{{ s.services }}</b></p>{% if s.facilities %}<p>Facilities: {{ s.facilities }}</p>{% endif %}
+{% if s.new_arrivals %}<p class="new">New in: {{ s.new_arrivals }}</p>{% endif %}
+{% if not user.is_tailor %}<a class="btn" href="{% url 'new_order' s.id %}">Send request</a>{% endif %}</div></article>
+{% empty %}<p>No tailors in this area yet. Try another one.</p>{% endfor %}</div>{% endblock %}
